@@ -1,0 +1,30 @@
+# ELTDX — 通达信 7709 行情服务 TCP 直连插件
+# Rust 扩展 wheel(cp310-abi3), 无 API Key、无额度、无计费; 依赖已在 backend 默认依赖内。
+# 行情端口 7709; 五档走 0x0547 单次 ≤100 码, 快照单批 ≤600 码(库内与实测双重约束)。
+
+name: eltdx
+display_name: "ELTDX (通达信行情直连)"
+runtime: python
+entry: app.plugins.eltdx.provider:EltdxProvider
+check: app.plugins.eltdx.provider:availability
+datasets: [realtime, depth5, daily, adj_factor, minute, full_minute]
+description: |
+  **通达信行情服务器原生协议直连**, 免 API Key、免费、无积分额度。
+
+  提供能力:
+  - **实时快照** — 全 A 五市场股票池, 600 只/批
+  - **五档盘口** — 买卖五档价量, 100 码/批
+  - **日K** — 原始价(不复权), 批量取数, 支持 10 年以上历史
+  - **除权因子** — 股本变迁事件推导, 交易所公式 + 涨跌停自检
+  - **分钟K** — 1 分钟, 约 93 个交易日历史
+  - **全量分钟** — 当日修复轮 + 稳态增量轮, 批量取数
+
+  **未声明 `financial`**: 财务三表按标的逐个拉取, 全市场成本过高; 该数据集自动回退 TickFlow。
+usage_notes:
+  - "TCP 直连行情服务器, 无需任何 Key; 失败通常是网络到行情服务器不通或端口被拦"
+  - "日K 为不复权原始价, 前复权由本地因子链计算"
+  - "1 分钟历史深度约 93 个交易日(实测), 需要更长历史请用 TickFlow"
+  - "分钟/日K 均批量取数(100 只/批), 全市场一轮明显快于逐标的源"
+  - "财务数据集未接入, 自动回退 TickFlow"
+install_hint: "ELTDX 已是后端默认依赖(eltdx>=3.3.7); 若卡片显示不可用, 请在后端执行 uv sync 后重载插件"
+homepage: "https://pypi.org/project/eltdx/"

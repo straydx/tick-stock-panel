@@ -341,6 +341,19 @@ wheels = [
 ]
 
 [[package]]
+name = "eltdx"
+version = "3.3.7"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ce/75/47cb12273c380dfefd37c87c315f61c083e6aa7e0b1f24a523fdf46b5093/eltdx-3.3.7.tar.gz", hash = "sha256:7295131036a1cc14aac5ced4e8f2278b419ca326cd013424768af18319ecdcf2", size = 1560122, upload-time = "2026-11-28T10:42:39.615Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f5/95/9b915f36e001ce1076e068df3944a618d4b6e33838ea9e7e9f10eda48936/eltdx-3.3.7-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:c43a650cddf845671b6aa3f7507ab156717274ba04cac10b1d9c2588e488a981", size = 2620279, upload-time = "2026-11-28T10:42:31.145Z" },
+    { url = "https://files.pythonhosted.org/packages/64/e2/2e6616ecfc408e7442f3ad2bde675d7777ff06b96d49a9bceea7d7105e69/eltdx-3.3.7-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:90a94e8495cc71395759f062b7638146fd431270f3be7b97c872aa1b43d57727", size = 2592371, upload-time = "2026-11-28T10:42:33.018Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/b0/2776ee306285852c328fec6e07efcecd97ba3e5b28196cd2383fbed390bc/eltdx-3.3.7-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:733f203fd165ab32a9e465c38c243b8afc574d1ec341f3af1ce86cb6a79d471d", size = 2693628, upload-time = "2026-11-28T10:42:34.777Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/93/2bf6cc6d6a1c377ef3ca6334b2bcc13b582fd92189a838ad36e3c189de10/eltdx-3.3.7-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:0f3f2f5e33833c4ba6313cacd4a962d968ab28a88d76ea6ab7a1bee04bbb08c0", size = 2715726, upload-time = "2026-11-28T10:42:36.457Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/2b/8b37669408ca190c4a7f81329edc62781f5c9a7dc1b02f38cd06e6b79f31/eltdx-3.3.7-cp310-abi3-win_amd64.whl", hash = "sha256:63f8c6e508c019e57e74c4e8b8c58d8e9f5eda292744e72f344c22515200820c", size = 2531329, upload-time = "2026-11-28T10:42:38.25Z" },
+]
+
+[[package]]
 name = "fastapi"
 version = "0.136.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1846,6 +1859,7 @@ source = { editable = "." }
 dependencies = [
     { name = "apscheduler" },
     { name = "duckdb" },
+    { name = "eltdx" },
     { name = "fastapi" },
     { name = "fastexcel" },
     { name = "httpx" },
@@ -1897,6 +1911,7 @@ legacy-cpu = [
 requires-dist = [
     { name = "apscheduler", specifier = ">=3.10" },
     { name = "duckdb", specifier = ">=1.0" },
+    { name = "eltdx", specifier = ">=3.3.7,<3.4" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "fastexcel", specifier = ">=0.10" },
     { name = "httpx", specifier = ">=0.27" },

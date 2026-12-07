@@ -397,6 +397,11 @@ uv run --extra dev python -m ruff check app/plugins/<your_plugin>/ tests/test_<y
   - `client.py` — 原生层封装(lib 私有物化 + token 注入双 ini + `TDX_AI_DATA_LIB` 指向、空闲首连 "Invalid server response" 重试包装、股票池 12h 缓存)
   - `provider.py` — Provider 实现(快照昨收=LastClose/高低=Max/Min 字段映射、涨跌幅 (Now-LastClose)/LastClose 小数制、RefreshTime 北京墙钟→epoch ms、软失败)
   - `probe.py` — 候选 Key 探测的独立子进程(原生 DLL 每进程单 Key): 分阶段进度留痕定位原生层死点; 服务端明确拒绝凭据或额度时不保存。因 TDX 会话按 IP 复用(错误 Key 在活跃会话下也能拉数), 通过探测仅代表格式与连通性检查通过, 不保证所有数据接口均有权限。
+- **`backend/app/plugins/eltdx/`** — ELTDX 通达信 7709 行情服务 TCP 直连(runtime: python; `eltdx>=3.3.7` 已是后端默认依赖, Rust wheel 自带连接池, **免 API Key、无额度、无计费**)
+  - 提供 `realtime`(股票池 0x044d 枚举 + 600 只/批快照; 批失败隔离并重建会话)、`depth5`(0x0547 单次 ≤100 码, 买卖五档价量, 原生即手)、`daily`(A股/ETF/指数批量 100 只/批, 原始价, `volume_lots` 实测可为小数→floor 成手, `amount` 已是元; 窗口超单页 800 根由 client 按 `start` 偏移自翻页至 4 页上限)、`adj_factor`(GBBQ 类别 1 每 10 股口径 ÷10 转每股 + 同批日K配价, 交易所公式 half-up 推导单事件比值, 涨跌停自检; 事件批失败上抛不当作「无除权」)、`minute`(1m 批量 100 只/批, `bar_time="start"`, 深度实测约 93 个交易日)、`full_minute`(修复轮 `get_intraday_batch` 当日窗口 + 稳态增量 `get_intraday_latest` 每股最新 N 根, 均为批量); 指数代码原生直连(000001.SH → sh000001), 无需别名表; 未声明 `financial` → 回退 TickFlow
+  - `client.py` — Rust 客户端封装(惰性建连 + 进程内单例、`close` 释放 worker; 代码互转 `000001.SZ` ↔ `sz000001`; 分批规模为实测并发安全阈值: 快照 600 / 五档 100 / K线 100 / GBBQ 75)
+  - `provider.py` — Provider 实现(快照 `total_hand` 已是手、`amount` 已是元、原生 `change_pct` 为百分数故一律按价格重算小数制; 快照 `time_raw` 不可解析时回退本地 epoch ms, 五档 `update_time_raw` 正常解析; datetime 统一北京墙钟 naive; 轮询类失败软返回空并留 `last_realtime_meta`, 历史类失败抛 `EltdxProviderError`)
+  - `tests/test_eltdx_provider.py` — 代码互转/单位口径/分页计划/除权公式与自检/分钟与全量分钟窗口/五档/维表 ext 全 None/试拉/可用性版本门禁/loader 集成, 全部离线
 
 TdxQuant 在 SDK 清理响应前检查服务端错误, 保留错误原因并脱敏; 明确的凭据/额度拒绝不重试, 实时分钟轮立即熔断。历史分钟请求失败会通过 `app.data_providers.base.ProviderRequestError` 传递到任务层并标记失败, 不转换成成功的 0 行或跨源重试; 其他插件也可用该异常显式声明请求失败。带时区的分钟请求窗口在插件边界归一为北京墙钟, 再与原生分钟列比较。正常停牌、休市或窗口内无数据的空结果保留原语义。
 
