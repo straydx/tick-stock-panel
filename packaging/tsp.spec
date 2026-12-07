@@ -65,6 +65,20 @@ if (spec_tdx := find_spec("tdxaidata")) is not None and spec_tdx.origin:
     datas += [(str(_tdx_pkg / "lib"), "tdxaidata/lib")]
     hiddenimports += ["tdxaidata", "tdxaidata.tdxaidata"]
 
+# eltdx (ELTDX 插件依赖) — 三条链路静态分析都看不见, 必须分别显式处理:
+#  1) Rust 扩展 eltdx._native 由 _native_abi.load_native() 动态 import —
+#     collect_all 的 collect_dynamic_libs 默认模式不含 *.pyd, 实测收不到,
+#     必须自己 glob 进 binaries (缺了插件报「缺依赖」, 整张卡片不显示);
+#  2) api/ models/ transport/ f10/ 等子模块运行期按需 import → collect_submodules;
+#  3) tdx_server.json / money_flow_servers.json 是行情服务器列表 (缺了连不上),
+#     而 docs/ 是 2.3MB 纯 markdown, 不入包。
+if find_spec("eltdx") is not None:
+    _eltdx_pkg = Path(find_spec("eltdx").origin).parent
+    hiddenimports += collect_submodules("eltdx")
+    hiddenimports += ["eltdx._native"]
+    datas += collect_data_files("eltdx", includes=["*.json", "py.typed"])
+    binaries += [(str(f), "eltdx") for f in _eltdx_pkg.glob("*.pyd")]
+
 # Polars 的发行包名为 polars-runtime-32 / polars-runtime-compat, 但实际
 # Python 导入包带前导下划线。release.yml 安装 legacy-cpu 后必须收集二者，
 # 否则 onedir 产物无法在没有 AVX2/FMA 的旧 CPU 上加载兼容内核。
@@ -87,6 +101,7 @@ hiddenimports += collect_submodules("polars")
 datas += [
     (str(ROOT / "backend" / "app" / "plugins" / "fuyao" / "plugin.yaml"), "app/plugins/fuyao"),
     (str(ROOT / "backend" / "app" / "plugins" / "tdxquant" / "plugin.yaml"), "app/plugins/tdxquant"),
+    (str(ROOT / "backend" / "app" / "plugins" / "eltdx" / "plugin.yaml"), "app/plugins/eltdx"),
 ]
 hiddenimports += [
     "app.plugins.fuyao.provider",
@@ -95,6 +110,9 @@ hiddenimports += [
     "app.plugins.tdxquant.provider",
     "app.plugins.tdxquant.client",
     "app.plugins.tdxquant.probe",
+    "app.plugins.eltdx",
+    "app.plugins.eltdx.provider",
+    "app.plugins.eltdx.client",
 ]
 
 # ── 后端源码扩展 (app/custom/*) ──────────────────────────────────────
@@ -155,7 +173,7 @@ for pkg in (
     "tickflow",  # tickflow/__version__.py 用 importlib.metadata 读版本
     "uvicorn", "polars", "duckdb", "pyarrow", "httpx", "numpy", "pandas",
     "openai", "platformdirs", "winotify", "plyer", "apscheduler",
-    "python-dotenv", "fastexcel", "tdxaidata",
+    "python-dotenv", "fastexcel", "tdxaidata", "eltdx",
     "tivelo-contracts", "tivelo-data", "tivelo-market-cn", "tivelo-backtest", "tivelo-extensions", "tzdata",
 ):
     datas += _safe_metadata(pkg)
